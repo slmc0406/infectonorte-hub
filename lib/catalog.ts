@@ -1,4 +1,4 @@
-import { mapResource, supabaseAdmin, throwIfError } from "@/lib/supabase";
+import { mapResource, RESOURCE_COLUMNS, supabaseAdmin, throwIfError } from "@/lib/supabase";
 
 export type CatalogResource = {
   id: string;
@@ -15,7 +15,7 @@ export type CatalogResource = {
 };
 
 export async function getPublicResources(limit?: number) {
-  let query = supabaseAdmin().from("resources").select("*")
+  let query = supabaseAdmin().from("resources").select(RESOURCE_COLUMNS)
     .eq("status", "published").eq("visibility", "general").order("updated_at", { ascending: false });
   if (typeof limit === "number") query = query.limit(limit);
   const { data, error } = await query;
@@ -24,7 +24,7 @@ export async function getPublicResources(limit?: number) {
 }
 
 export async function getPublicResource(id: string) {
-  const { data, error } = await supabaseAdmin().from("resources").select("*")
+  const { data, error } = await supabaseAdmin().from("resources").select(RESOURCE_COLUMNS)
     .eq("id", id).eq("status", "published").eq("visibility", "general").maybeSingle();
   throwIfError(error);
   return data ? mapResource(data) as unknown as CatalogResource & { createdBy: string; createdAt: number } : null;

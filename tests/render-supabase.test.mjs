@@ -56,3 +56,15 @@ test("documenta configuración sin incluir secretos reales", async () => {
   assert.doesNotMatch(env, /eyJ[a-zA-Z0-9_-]{20,}/);
   assert.match(readme, /No subas `.env.local`/);
 });
+
+test("los listados no descargan el texto completo de los PDF", async () => {
+  const columns = (await text("lib/supabase.ts")).match(/RESOURCE_COLUMNS = "([^"]+)"/)[1].split(",");
+  assert.ok(!columns.includes("content_text") && !columns.includes("search_tsv"));
+  for (const path of ["lib/catalog.ts", "app/i/[slug]/page.tsx", "app/api/admin/overview/route.ts", "app/api/resources/[id]/route.ts", "app/api/resources/[id]/thumb/route.ts", "app/api/admin/backups/route.ts"]) {
+    assert.doesNotMatch(await text(path), /from\("resources"\)\.select\("\*/, path);
+  }
+});
+
+test("el almacenamiento admite las copias cifradas", async () => {
+  assert.match(await text("supabase/schema.sql"), /application\/octet-stream/);
+});

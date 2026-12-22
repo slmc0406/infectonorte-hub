@@ -2,11 +2,11 @@ import { cookies } from "next/headers";
 import { getAdminUser } from "@/lib/admin-auth";
 import { runtimeEnv } from "@/lib/runtime";
 import { readInstitutionSession } from "@/lib/security";
-import { downloadStoredFile, mapResource, supabaseAdmin, throwIfError } from "@/lib/supabase";
+import { downloadStoredFile, mapResource, RESOURCE_COLUMNS, supabaseAdmin, throwIfError } from "@/lib/supabase";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  const { data, error } = await supabaseAdmin().from("resources").select("*").eq("id", id).maybeSingle();
+  const { data, error } = await supabaseAdmin().from("resources").select(RESOURCE_COLUMNS).eq("id", id).maybeSingle();
   throwIfError(error);
   const resource = data ? mapResource(data) : null;
   if (!resource || resource.status !== "published") return new Response("No encontrado", { status: 404 });

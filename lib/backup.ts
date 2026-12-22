@@ -3,7 +3,7 @@ const decoder = new TextDecoder();
 const MAGIC = encoder.encode("IHUBBKP1");
 
 export type InstitutionBackupRow = { id: string; name: string; city: string; slug: string; status: string; password_salt: string; password_hash: string; created_at: number; updated_at: number };
-export type ResourceBackupRow = { id: string; title: string; description: string; type: string; category: string; status: string; visibility: string; institution_id: string | null; version: number; file_key: string; file_name: string; mime_type: string; file_size: number; checksum: string; created_by: string; created_at: number; updated_at: number };
+export type ResourceBackupRow = { id: string; title: string; description: string; type: string; category: string; status: string; visibility: string; institution_id: string | null; version: number; file_key: string; file_name: string; mime_type: string; file_size: number; checksum: string; thumb_key?: string | null; content_text?: string | null; created_by: string; created_at: number; updated_at: number };
 export type VersionBackupRow = { id: string; resource_id: string; version: number; file_key: string; file_name: string; mime_type: string; file_size: number; checksum: string; created_by: string; created_at: number };
 export type AuditBackupRow = { id: string; actor_email: string; action: string; entity_type: string; entity_id: string; detail: string; created_at: number };
 export type BackupFile = { sourceKey: string; backupKey: string };

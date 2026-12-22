@@ -1,7 +1,7 @@
 import { getAdminUser } from "@/lib/admin-auth";
 import { validateClinicalFile } from "@/lib/file-validation";
 import { derivePdf, storeThumbnail } from "@/lib/pdf-derived";
-import { removeStoredFile, supabaseAdmin, throwIfError, uploadStoredFile } from "@/lib/supabase";
+import { removeStoredFile, RESOURCE_COLUMNS, supabaseAdmin, throwIfError, uploadStoredFile } from "@/lib/supabase";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await getAdminUser();
@@ -9,7 +9,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const { id } = await context.params;
   const payload = await request.json().catch(() => ({})) as { title?: string; description?: string; type?: string; category?: string; status?: string; visibility?: string; institutionId?: string | null };
   const client = supabaseAdmin();
-  const { data: currentRow, error: currentError } = await client.from("resources").select("*").eq("id", id).maybeSingle();
+  const { data: currentRow, error: currentError } = await client.from("resources").select(RESOURCE_COLUMNS).eq("id", id).maybeSingle();
   throwIfError(currentError);
   const current = currentRow ? { title: currentRow.title, description: currentRow.description, type: currentRow.type, category: currentRow.category, status: currentRow.status, visibility: currentRow.visibility, institutionId: currentRow.institution_id as string | null } : null;
   if (!current) return Response.json({ error: "Recurso no encontrado." }, { status: 404 });

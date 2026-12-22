@@ -1,7 +1,7 @@
 import { getAdminUser } from "@/lib/admin-auth";
 import { encryptBackup, type AuditBackupRow, type BackupFile, type HubBackup, type InstitutionBackupRow, type ResourceBackupRow, type VersionBackupRow } from "@/lib/backup";
 import { runtimeEnv } from "@/lib/runtime";
-import { downloadStoredFile, supabaseAdmin, throwIfError, uploadStoredFile } from "@/lib/supabase";
+import { downloadStoredFile, RESOURCE_COLUMNS, supabaseAdmin, throwIfError, uploadStoredFile } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export async function POST() {
   const client = supabaseAdmin();
   const [institutionsResult, resourcesResult, versionsResult, auditResult] = await Promise.all([
     client.from("institutions").select("*").order("created_at"),
-    client.from("resources").select("*").order("created_at"),
+    client.from("resources").select(`${RESOURCE_COLUMNS},content_text`).order("created_at"),
     client.from("resource_versions").select("*").order("created_at"),
     client.from("audit_log").select("*").order("created_at"),
   ]);
@@ -33,7 +33,7 @@ export async function POST() {
   const id = crypto.randomUUID();
   const prefix = `backups/${id}`;
   const files: BackupFile[] = [];
-  const sourceKeys = [...new Set([...resources.map((item) => item.file_key), ...resourceVersions.map((item) => item.file_key)])];
+  const sourceKeys = [...new Set([...resources.flatMap((item) => item.thumb_key ? [item.file_key, item.thumb_key] : [item.file_key]), ...resourceVersions.map((item) => item.file_key)])];
   try {
     for (const [index, sourceKey] of sourceKeys.entries()) {
       const source = await downloadStoredFile(sourceKey);

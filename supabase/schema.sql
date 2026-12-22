@@ -93,7 +93,7 @@ alter table public.audit_log enable row level security;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('hub-documents', 'hub-documents', false, 26214400,
-  array['application/pdf','image/png','image/jpeg','image/webp','application/vnd.openxmlformats-officedocument.presentationml.presentation'])
+  array['application/pdf','image/png','image/jpeg','image/webp','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/octet-stream'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 -- Búsqueda por contenido (texto extraído de los PDF), sin tildes y con raíces en español.

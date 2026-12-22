@@ -37,6 +37,12 @@ export function throwIfError(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Columnas para listar y abrir recursos. Deja fuera content_text y search_tsv (el texto
+ * completo de los PDF, varios MB): pedirlas en cada visita agotó la cuota de Supabase.
+ */
+export const RESOURCE_COLUMNS = "id,title,description,type,category,status,visibility,institution_id,version,file_key,file_name,mime_type,file_size,checksum,thumb_key,created_by,created_at,updated_at" as const;
+
 export function mapInstitution(row: Record<string, unknown>) {
   return { id: row.id, name: row.name, city: row.city, slug: row.slug, status: row.status, createdAt: row.created_at, updatedAt: row.updated_at };
 }

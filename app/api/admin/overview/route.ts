@@ -1,5 +1,5 @@
 import { getAdminUser } from "@/lib/admin-auth";
-import { mapInstitution, mapResource, supabaseAdmin, throwIfError } from "@/lib/supabase";
+import { mapInstitution, mapResource, RESOURCE_COLUMNS, supabaseAdmin, throwIfError } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ export async function GET() {
   const client = supabaseAdmin();
   const [institutionResult, resourceResult, auditResult] = await Promise.all([
     client.from("institutions").select("*").order("created_at", { ascending: false }),
-    client.from("resources").select("*,institutions(name)").order("created_at", { ascending: false }),
+    client.from("resources").select(`${RESOURCE_COLUMNS},institutions(name)`).order("created_at", { ascending: false }),
     client.from("audit_log").select("action,entity_type,detail,created_at").order("created_at", { ascending: false }).limit(10),
   ]);
   throwIfError(institutionResult.error); throwIfError(resourceResult.error); throwIfError(auditResult.error);
@@ -18,7 +18,7 @@ export async function GET() {
     ...mapInstitution(row),
     resources: resourceRows.filter((resource) => resource.institution_id === row.id).length,
   }));
-  const resources = resourceRows.map((row) => mapResource({ ...row, institution_name: Array.isArray(row.institutions) ? row.institutions[0]?.name : row.institutions?.name }));
+  const resources = resourceRows.map((row) => mapResource({ ...row, institution_name: ([row.institutions].flat()[0] as { name?: string } | null | undefined)?.name }));
   const audit = (auditResult.data || []).map((row) => ({ action: row.action, entityType: row.entity_type, detail: row.detail, createdAt: row.created_at }));
   return Response.json({
     user: { name: user.displayName, email: user.email },

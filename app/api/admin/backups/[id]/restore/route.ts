@@ -36,6 +36,6 @@ async function restoreFiles(manifest: HubBackup) {
   for (const file of manifest.files) {
     const backupObject = await downloadStoredFile(file.backupKey);
     const meta = metadata.get(file.sourceKey);
-    await uploadStoredFile(file.sourceKey, await backupObject.arrayBuffer(), meta?.mime_type || "application/octet-stream", true);
+    await uploadStoredFile(file.sourceKey, await backupObject.arrayBuffer(), meta?.mime_type || (file.sourceKey.startsWith("thumbs/") ? "image/jpeg" : "application/octet-stream"), true);
   }
 }

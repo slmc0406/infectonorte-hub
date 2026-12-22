@@ -8,7 +8,7 @@ import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { runtimeEnv } from "@/lib/runtime";
 import { readInstitutionSession } from "@/lib/security";
-import { supabaseAdmin, throwIfError } from "@/lib/supabase";
+import { RESOURCE_COLUMNS, supabaseAdmin, throwIfError } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export default async function InstitutionPage({ params }: { params: Promise<{ sl
   const jar = await cookies();
   const sessionId = await readInstitutionSession(jar.get("hub_institution_session")?.value, runtimeEnv().INSTITUTION_SESSION_SECRET || "");
   if (sessionId !== institution.id) return <InstitutionLogin institution={institution} />;
-  const { data: rows, error: resourcesError } = await client.from("resources").select("*").eq("status", "published")
+  const { data: rows, error: resourcesError } = await client.from("resources").select(RESOURCE_COLUMNS).eq("status", "published")
     .or(`visibility.eq.general,institution_id.eq.${institution.id}`).order("updated_at", { ascending: false });
   throwIfError(resourcesError);
   const resources = (rows || []).map((row) => ({ id: row.id, title: row.title, description: row.description, type: row.type, category: row.category, version: row.version, fileName: row.file_name, createdAt: row.created_at as number, updatedAt: row.updated_at, thumbKey: row.thumb_key ?? null, visibility: row.visibility as string }));
